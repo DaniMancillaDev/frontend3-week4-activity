@@ -1,20 +1,16 @@
-import { Routes, Route } from 'react-router-dom';
-import Navbar from './components/Navbar';
-import Catalog from './pages/Catalog';
-import ProductDetails from './pages/ProductDetails';
-import Cart from './pages/Cart';
+import { Routes, Route } from 'react-router-dom'
+import Persona from './components/Persona'
 
 function App() {
   return (
-    <>
-      <Navbar />
-      <Routes>
-        <Route path="/" element={<Catalog />} />
-        <Route path="/product/:id" element={<ProductDetails />} />
-        <Route path="/cart" element={<Cart />} />
-      </Routes>
-    </>
-  );
+    <div className="app-container">
+      <main className="main-content">
+          <Routes>
+              <Route path="/" element={<Persona />} />
+          </Routes>
+      </main>
+    </div>
+  )
 }
 
-export default App;
+export default App
