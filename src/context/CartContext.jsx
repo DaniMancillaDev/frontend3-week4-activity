@@ -1,25 +1,39 @@
-import { createContext, useState } from 'react';
+import { createContext, useState, useEffect } from 'react';
 
-// 1. Creamos el contexto (El tubo de comunicación)
 export const CartContext = createContext();
 
-// 2. Creamos el Proveedor (El componente que envuelve a la app)
 export const CartProvider = ({ children }) => {
-    const [cart, setCart] = useState([]); // Iniciamos con el carrito vacío
+  const [cart, setCart] = useState(() => {
+    const saved = localStorage.getItem('techstore_cart');
+    return saved ? JSON.parse(saved) : [];
+  });
 
-    // Función para agregar un producto
-    const addToCart = (product) => {
-        setCart([...cart, product]);
-    };
+  useEffect(() => {
+    localStorage.setItem('techstore_cart', JSON.stringify(cart));
+  }, [cart]);
 
-    // Función para vaciar el carrito (opcional para el botón de compra)
-    const clearCart = () => {
-        setCart([]);
-    };
+  const addToCart = (product) => {
+    setCart((prev) => {
+      const existing = prev.find(item => item.id === product.id);
+      if (existing) {
+        return prev.map(item => item.id === product.id ? { ...item, quantity: item.quantity + 1 } : item);
+      }
+      return [...prev, { ...product, quantity: 1 }];
+    });
+  };
 
-    return (
-        <CartContext.Provider value={{ cart, addToCart, clearCart }}>
-            {children}
-        </CartContext.Provider>
-    );
+  const removeFromCart = (id) => {
+    setCart((prev) => prev.filter(item => item.id !== id));
+  };
+
+  const clearCart = () => setCart([]);
+
+  const totalItems = cart.reduce((acc, item) => acc + item.quantity, 0);
+  const totalPrice = cart.reduce((acc, item) => acc + item.price * item.quantity, 0);
+
+  return (
+    <CartContext.Provider value={{ cart, addToCart, removeFromCart, clearCart, totalItems, totalPrice }}>
+      {children}
+    </CartContext.Provider>
+  );
 };

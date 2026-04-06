@@ -1,68 +1,52 @@
 import { useState, useEffect, useContext } from 'react';
 import { useParams, Link } from 'react-router-dom';
-import { CartContext } from '../context/CartContext'; // Importamos el cerebro global
+import { CartContext } from '../context/CartContext';
 
-const ProductDetails = () => {
-    // 1. EL PARÁMETRO: Atrapamos el ID de la URL (ej. /product/5)
-    const { id } = useParams();
+export default function ProductDetails() {
+  const { id } = useParams();
+  const [product, setProduct] = useState(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState(null);
+  const { addToCart } = useContext(CartContext);
 
-    // 2. EL ESTADO LOCAL
-    const [product, setProduct] = useState(null);
-    const [isLoading, setIsLoading] = useState(true);
-    const [error, setError] = useState(null);
+  useEffect(() => {
+    fetch(`https://fakestoreapi.com/products/${id}`)
+      .then(res => {
+        if (!res.ok) throw new Error('Error al cargar el producto');
+        return res.json();
+      })
+      .then(data => {
+        setProduct(data);
+        setIsLoading(false);
+      })
+      .catch(err => {
+        setError(err.message);
+        setIsLoading(false);
+      });
+  }, [id]);
 
-    // 3. EL ESTADO GLOBAL: Extraemos la función para agregar al carrito
-    const { addToCart } = useContext(CartContext);
+  if (isLoading) return <div className="state-message">Cargando detalles...</div>;
+  if (error) return <div className="state-message error-text">{error}</div>;
+  if (!product) return <div className="state-message">Producto no encontrado</div>;
 
-    // 4. EL EFECTO: Descargamos solo este producto
-    useEffect(() => {
-        const fetchProduct = async () => {
-            try {
-                // Inyectamos el ID dinámico en la URL de la API
-                const response = await fetch(`https://fakestoreapi.com/products/${id}`);
-                if (!response.ok) throw new Error('Producto no encontrado');
-
-                const data = await response.json();
-                setProduct(data);
-            } catch (err) {
-                setError(err.message);
-            } finally {
-                setIsLoading(false);
-            }
-        };
-
-        fetchProduct();
-    }, [id]); // 🚨 Dependencia: Si el ID cambia, vuelve a ejecutar el fetch
-
-    // 5. RENDEREOS CONDICIONALES
-    if (isLoading) return <h2 className="state-message">Cargando detalles... ⏳</h2>;
-    if (error) return <h2 className="state-message error-text">{error} ❌</h2>;
-
-    // 6. RENDERIZADO PRINCIPAL
-    return (
-        <div className="container details-container">
-            <Link to="/" className="back-link">⬅ Volver al catálogo</Link>
-
-            <div className="product-layout">
-                <img src={product.image} alt={product.title} className="details-image" />
-
-                <div className="details-info">
-                    <h2>{product.title}</h2>
-                    <p className="category-badge">{product.category}</p>
-                    <p className="description">{product.description}</p>
-                    <h3 className="price">${product.price}</h3>
-
-                    {/* Al hacer clic, enviamos el objeto 'product' completo al Contexto */}
-                    <button
-                        className="add-to-cart-btn"
-                        onClick={() => addToCart(product)}
-                    >
-                        Añadir al Carrito 🛒
-                    </button>
-                </div>
-            </div>
+  return (
+    <div className="container details-container">
+      <Link to="/" className="back-link">← Volver al Catálogo</Link>
+      <div className="product-layout">
+        <img src={product.image} alt={product.title} className="details-image" />
+        <div className="details-info">
+          <h2>{product.title}</h2>
+          <span className="category-badge">{product.category}</span>
+          <p className="description">{product.description}</p>
+          <div className="price">${product.price.toFixed(2)}</div>
+          <button 
+            className="add-to-cart-btn"
+            onClick={() => addToCart(product)}
+          >
+            Añadir al Carrito
+          </button>
         </div>
-    );
-};
-
-export default ProductDetails;
+      </div>
+    </div>
+  );
+}

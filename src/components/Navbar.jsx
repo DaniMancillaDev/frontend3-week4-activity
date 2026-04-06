@@ -1,18 +1,19 @@
+import { useContext } from 'react';
 import { Link } from 'react-router-dom';
+import { CartContext } from '../context/CartContext';
 
-const Navbar = () => {
-    return (
-        <nav className="navbar">
-            <Link to="/" className="nav-logo">🛒 TechStore</Link>
+export default function Navbar() {
+  const { totalItems } = useContext(CartContext);
 
-            <div className="nav-links">
-                {/* NUNCA usamos <a> en React. <Link> intercepta el clic y cambia
-            la URL silenciosamente, evitando que el navegador se reinicie */}
-                <Link to="/" className="nav-link">Catálogo</Link>
-                <Link to="/cart" className="nav-link">Mi Carrito</Link>
-            </div>
-        </nav>
-    );
-};
-
-export default Navbar;
+  return (
+    <nav className="navbar">
+      <Link to="/" className="nav-logo">TechStore</Link>
+      <div className="nav-links">
+        <Link to="/" className="nav-link">Catálogo</Link>
+        <Link to="/cart" className="nav-link">
+          🛒 Carrito {totalItems > 0 && <span style={{backgroundColor: '#ef4444', color: 'white', borderRadius: '50%', padding: '2px 8px', fontSize: '0.8rem', marginLeft: '5px'}}>{totalItems}</span>}
+        </Link>
+      </div>
+    </nav>
+  );
+}
